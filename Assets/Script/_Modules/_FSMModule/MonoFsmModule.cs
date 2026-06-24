@@ -1,8 +1,6 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
+using Script._Core._FSM;
 using Script._Core.ModuleSystem;
-using Unity.VisualScripting;
 using UnityEngine;
 
 namespace Script._Modules._FSMModule
@@ -14,83 +12,52 @@ namespace Script._Modules._FSMModule
 
     public class MonoFsmModule : MonoBehaviour,IModule, IMonoFsmModule
     {
+        [HideInInspector] public string startStateName;
+        
+        private StateMachine<Type> _stateMachine;
+        
         private ModuleOwner _owner;
-        
-        private Dictionary<Type,IMonoState> _stateModuleDict;
-        
-        private IMonoState _currentState;
         
         public void Initialize(ModuleOwner owner)
         {
             _owner = owner;
-
-            _stateModuleDict = new();
             
-            IMonoState[] states = GetComponentsInChildren<IMonoState>();
+            _stateMachine = new();
             
-            foreach (IMonoState stateModule in states)
+            IMonoState[] monoStates = GetComponentsInChildren<IMonoState>();
+            foreach (IMonoState monoState in monoStates)
             {
-                if (!_stateModuleDict.TryAdd(stateModule.GetType(), stateModule))
-                {
-                    Debug.LogWarning("Can't add AbstractStateModule to " + stateModule.GetType().Name);
-                }
+                _stateMachine.AddState(monoState.GetType(),monoState);
             }
-            
         }
 
         public void AfterInitialize()
         {
-            foreach (IMonoState state in _stateModuleDict.Values)
+            foreach (var monoState in _stateMachine.GetStates())
             {
-                state.Init(_owner);
+                if (monoState is IMonoState iMonoState)
+                {
+                    iMonoState.Init(_owner);
+                }
             }
+            
+            Type startType = Type.GetType(startStateName);
+            if(startType != null) ChangeState(startType);
+            else Debug.LogWarning("Start state not found: " + startStateName);
         }
-
-        private void Start()
-        {
-            _currentState?.Enter();
-        }
-
+        
+        public void ChangeState<T>() => ChangeState(typeof(T));
+        private void ChangeState(Type type) =>  _stateMachine.ChangeState(type);
+        
         private void Update()
         {
-            _currentState?.StateUpdate();
+            _stateMachine.Update();
         }
 
         private void FixedUpdate()
         {
-            if(_currentState != null) _currentState.StateFixedUpdate();
+            _stateMachine.FixedUpdate();
         }
-
-        public void ChangeState<T>()
-        {
-            _currentState?.Exit();
-            _currentState = GetState<T>();
-            _currentState?.Enter();
-        }
-
-        private IMonoState GetState<T>()
-        {
-            Type type =  typeof(T);
-            
-            if (_stateModuleDict.TryGetValue(type, out IMonoState module))
-            { 
-                return module;
-            }
-            
-            IMonoState findState = _stateModuleDict.Values.FirstOrDefault(m => m is T);
-
-            if (findState != null)
-            {
-                return findState;
-            }
-            
-            Debug.LogWarning($"{type.Name} is not Found");
-            
-            return null;
-        }
-        
-        
-        
         
     }
 }
