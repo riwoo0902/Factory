@@ -429,7 +429,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0a2ee239831e482e85b08f1d0e04e3a9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Script._Modules._FSMModule.MonoFsmModule
-  startStateName: 
+  startStateName: Script._Test.IdleAbstractMonoState, Assembly-CSharp, Version=0.0.0.0,
+    Culture=neutral, PublicKeyToken=null
 --- !u!1 &529558519
 GameObject:
   m_ObjectHideFlags: 0

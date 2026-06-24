@@ -25,10 +25,11 @@ namespace Script._Modules._FSMModule
             
             _stateMachine = new();
             
-            IMonoState[] monoStates = GetComponentsInChildren<IMonoState>();
+            IMonoState[] monoStates = GetComponentsInChildren<IMonoState>(true);
             foreach (IMonoState monoState in monoStates)
             {
-                _stateMachine.AddState(monoState.GetType(),monoState);
+                Type stateType = monoState.GetType();
+                _stateMachine.AddState(stateType,monoState);
             }
         }
 
@@ -42,9 +43,34 @@ namespace Script._Modules._FSMModule
                 }
             }
             
-            Type startType = Type.GetType(startStateName);
+            if (string.IsNullOrEmpty(startStateName)) return;
+            
+            Type startType = ResolveStateType(startStateName);
             if(startType != null) ChangeState(startType);
             else Debug.LogWarning("Start state not found: " + startStateName);
+        }
+
+        private Type ResolveStateType(string stateName)
+        {
+            Type type = Type.GetType(stateName);
+            if (type != null)
+            {
+                return type;
+            }
+
+            Type[] types = _stateMachine.GetKeys();
+
+            foreach (Type stateType in types)
+            {
+                if (stateType.AssemblyQualifiedName == stateName ||
+                    stateType.FullName == stateName ||
+                    stateType.Name == stateName)
+                {
+                    return stateType;
+                }
+            }
+
+            return null;
         }
         
         public void ChangeState<T>() => ChangeState(typeof(T));
@@ -58,6 +84,12 @@ namespace Script._Modules._FSMModule
         private void FixedUpdate()
         {
             _stateMachine.FixedUpdate();
+        }
+
+        [ContextMenu("Debug")]
+        private void DebugStateName()
+        {
+            Debug.Log(startStateName);
         }
         
     }
