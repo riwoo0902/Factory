@@ -52,12 +52,6 @@ namespace Script._Modules._FSMModule
 
         private Type ResolveStateType(string stateName)
         {
-            Type type = Type.GetType(stateName);
-            if (type != null)
-            {
-                return type;
-            }
-
             Type[] types = _stateMachine.GetKeys();
 
             foreach (Type stateType in types)
