@@ -429,7 +429,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99024679a33c40aea284273660b4a1f3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Script._Modules._FSMModule.MonoFsmModule
-  currentState: {fileID: 0}
 --- !u!1 &529558519
 GameObject:
   m_ObjectHideFlags: 0

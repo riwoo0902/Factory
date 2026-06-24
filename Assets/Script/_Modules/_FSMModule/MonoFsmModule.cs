@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Script._Core.ModuleSystem;
-using Script.Core.ModuleSystem;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -17,10 +16,9 @@ namespace Script._Modules._FSMModule
     {
         private ModuleOwner _owner;
         
-        private Dictionary<Type,MonoState> _stateModuleDict;
+        private Dictionary<Type,IMonoState> _stateModuleDict;
         
-        [SerializeField]
-        private MonoState currentState;
+        private IMonoState _currentState;
         
         public void Initialize(ModuleOwner owner)
         {
@@ -28,9 +26,9 @@ namespace Script._Modules._FSMModule
 
             _stateModuleDict = new();
             
-            MonoState[] states = GetComponentsInChildren<MonoState>();
+            IMonoState[] states = GetComponentsInChildren<IMonoState>();
             
-            foreach (MonoState stateModule in states)
+            foreach (IMonoState stateModule in states)
             {
                 if (!_stateModuleDict.TryAdd(stateModule.GetType(), stateModule))
                 {
@@ -42,40 +40,44 @@ namespace Script._Modules._FSMModule
 
         public void AfterInitialize()
         {
-            foreach (MonoState state in _stateModuleDict.Values)
+            foreach (IMonoState state in _stateModuleDict.Values)
             {
-                state.gameObject.SetActive(state == currentState);
                 state.Init(_owner);
             }
         }
 
+        private void Start()
+        {
+            _currentState?.Enter();
+        }
+
         private void Update()
         {
-            if(currentState != null) currentState.Update();
+            _currentState?.StateUpdate();
         }
 
         private void FixedUpdate()
         {
-            if(currentState != null) currentState.FixedUpdate();
+            if(_currentState != null) _currentState.StateFixedUpdate();
         }
 
         public void ChangeState<T>()
         {
-            if(currentState != null) currentState.gameObject.SetActive(false);
-            currentState = GetState<T>();
-            if(currentState != null) currentState.gameObject.SetActive(true);
+            _currentState?.Exit();
+            _currentState = GetState<T>();
+            _currentState?.Enter();
         }
 
-        private MonoState GetState<T>()
+        private IMonoState GetState<T>()
         {
             Type type =  typeof(T);
             
-            if (_stateModuleDict.TryGetValue(type, out MonoState module))
+            if (_stateModuleDict.TryGetValue(type, out IMonoState module))
             { 
                 return module;
             }
             
-            MonoState findState = _stateModuleDict.Values.FirstOrDefault(m => m is T);
+            IMonoState findState = _stateModuleDict.Values.FirstOrDefault(m => m is T);
 
             if (findState != null)
             {

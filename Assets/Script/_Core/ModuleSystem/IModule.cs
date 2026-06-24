@@ -1,5 +1,3 @@
-using Script.Core.ModuleSystem;
-
 namespace Script._Core.ModuleSystem
 {
     public interface IModule

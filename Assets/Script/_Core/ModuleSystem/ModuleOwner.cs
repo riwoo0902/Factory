@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Script._Core.ModuleSystem;
 using UnityEngine;
 
-namespace Script.Core.ModuleSystem
+namespace Script._Core.ModuleSystem
 {
     public abstract class ModuleOwner : MonoBehaviour
     {
@@ -16,8 +15,8 @@ namespace Script.Core.ModuleSystem
             AfterInitializeModules();
 
         }
-
-        protected virtual void AfterInitializeModules()
+        
+        protected virtual void InitializeModules()
         {
             foreach (IModule module in _moduleDict.Values)
             {
@@ -25,14 +24,14 @@ namespace Script.Core.ModuleSystem
             }
         }
 
-        protected virtual void InitializeModules()
+        protected virtual void AfterInitializeModules()
         {
             foreach (IModule module in _moduleDict.Values)
             {
                 module.AfterInitialize();
             }
         }
-
+        
         public T GetModule<T>()
         {
             if(_moduleDict.TryGetValue(typeof(T),out IModule module))

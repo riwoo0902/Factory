@@ -1,5 +1,5 @@
+using Script._Core.ModuleSystem;
 using Script._Modules._FSMModule;
-using Script.Core.ModuleSystem;
 using UnityEngine;
 
 namespace Script._Test
@@ -17,13 +17,13 @@ namespace Script._Test
         [ContextMenu("Changes Run")]
         private void ChangeRun()
         {
-            _fsmModule.ChangeState<RunMonoState>();
+            _fsmModule.ChangeState<RunAbstractMonoState>();
         }
         
         [ContextMenu("Changes Idle")]
         private void ChangeIdle()
         {
-            _fsmModule.ChangeState<IdleMonoState>();
+            _fsmModule.ChangeState<IdleAbstractMonoState>();
         }
 
     }
