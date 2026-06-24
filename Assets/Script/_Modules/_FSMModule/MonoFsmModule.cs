@@ -11,8 +11,9 @@ namespace Script._Modules._FSMModule
     }
 
     public class MonoFsmModule : MonoBehaviour,IModule, IMonoFsmModule
-    {
-        [HideInInspector] public string startStateName;
+    { 
+        [HideInInspector] 
+        public string startStateName;
         
         private StateMachine<Type> _stateMachine;
         
