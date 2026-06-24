@@ -7,7 +7,7 @@ namespace Script._Modules._FSMModule
 {
     public interface IMonoFsmModule
     {
-        void ChangeState<T>();
+        void ChangeState<T>() where T : IMonoState;
     }
 
     public class MonoFsmModule : MonoBehaviour,IModule, IMonoFsmModule
@@ -73,7 +73,7 @@ namespace Script._Modules._FSMModule
             return null;
         }
         
-        public void ChangeState<T>() => ChangeState(typeof(T));
+        public void ChangeState<T>() where T : IMonoState => ChangeState(typeof(T));
         private void ChangeState(Type type) =>  _stateMachine.ChangeState(type);
         
         private void Update()
@@ -84,12 +84,6 @@ namespace Script._Modules._FSMModule
         private void FixedUpdate()
         {
             _stateMachine.FixedUpdate();
-        }
-
-        [ContextMenu("Debug")]
-        private void DebugStateName()
-        {
-            Debug.Log(startStateName);
         }
         
     }
