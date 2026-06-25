@@ -649,6 +649,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f3bded543cb4052b84c584376a11213, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Script._Map._Ground.Ground
+  mapScale: 0.03
+  mapSize: 257
+  depth: 25
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
