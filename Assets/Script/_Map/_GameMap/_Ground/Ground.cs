@@ -15,24 +15,27 @@ namespace Script._Map._GameMap._Ground
         [SerializeField] private int mapSize = 4096;
         //맵의 최대높이
         [SerializeField] private int depth = 600;
-        
+        [SerializeField] private int noiseCount = 5;
         //랜덤 생성을위한 시드
         private float _seed;
         private Terrain _terrain;
         
         private void Awake()
         {
-            _ = CreateGround();
+            CreateGround();
         }
         
         [Button]
-        private async Task CreateGround()
+        private async void CreateGround()
         {
             _seed = Random.Range(0, 10000f);
             
             _terrain = GetComponent<Terrain>();
             
-            var noiseArr = await Task.Run(GenerateNoise);
+            int[] seeds = new int[noiseCount];
+            for (int i = 0; i < noiseCount; i++) seeds[i] = Random.Range(0, 10000);
+            
+            var noiseArr = await Task.Run(() => MapNoise.GetPerlinNoise(seeds,mapSize,mapScale));
 
             SetTerrain(noiseArr);
         }
@@ -48,27 +51,6 @@ namespace Script._Map._GameMap._Ground
             _terrain.terrainData.SetHeights(0, 0, noiseArr);
 
         }
-
-        //노이즈 생성 함수
-        private float[,] GenerateNoise()
-        {
-
-            float[,] noiseArr = new float[mapSize, mapSize];
-
-            for (int x = 0; x < mapSize; x++)
-            {
-                for (int y = 0; y < mapSize; y++)
-                {
-                    //랜덤한 노이즈를 생성
-                    noiseArr[x, y] = Mathf.PerlinNoise(
-                        x * mapScale + _seed,
-                        y * mapScale + _seed);
-                }
-
-            }
-
-            return noiseArr;
-
-        }
+        
     }
 }
