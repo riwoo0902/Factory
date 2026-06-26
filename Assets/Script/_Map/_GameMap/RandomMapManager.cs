@@ -1,7 +1,6 @@
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
+using LrwLib.ButtonAttribute;
 using Script._Core._EventSystem;
 using UnityEngine;
 
@@ -10,23 +9,28 @@ namespace Script._Map._GameMap
     [DefaultExecutionOrder(-10)]
     public class RandomMapManager : MonoBehaviour
     {
-        private List<IMapMaker> _mapMakers;
+        private IMapMaker[] _mapMakers;
+        
+        [Button("Make Map")]
         private void Awake()
         {
-            _mapMakers = GetComponentsInChildren<IMapMaker>(true).ToList();
+            _mapMakers = GetComponentsInChildren<IMapMaker>(true);
             
             StartCoroutine(UpdateMapMakingData());
-            
         }
 
         private IEnumerator UpdateMapMakingData()
         {
-            if(_mapMakers == null || _mapMakers.Count == 0) throw new Exception("MapMakers list is empty");
+            if (_mapMakers == null || _mapMakers.Length == 0)
+            {
+                Debug.LogWarning("MapMaker is not found");
+                yield break;
+            }
             
             while (true)
             {
                 float sum = _mapMakers.Sum(x => x.GetCompleteData());
-                float complete = sum / _mapMakers.Count;
+                float complete = sum / _mapMakers.Length;
                 EventBus<MapMakingDataEvent>.Invoke(new MapMakingDataEvent(complete));
                 if (_mapMakers.All(x => x.GetComplete())) break;
                 yield return null;
